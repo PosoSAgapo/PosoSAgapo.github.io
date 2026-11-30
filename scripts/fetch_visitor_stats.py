@@ -8,6 +8,9 @@ as a static same-origin file and the API token never reaches the browser.
 
 The site code and the start date come from analytics.goatcounter in _config.yml.
 
+Visits counted before GoatCounter was set up live in _data/visitor_baseline.json
+and are added on top, so the map keeps the history from the previous counter.
+
 Usage:
   python scripts/fetch_visitor_stats.py assets/data/visitors.json
 
@@ -24,7 +27,9 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-CONFIG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "_config.yml")
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+CONFIG = os.path.join(ROOT, "_config.yml")
+BASELINE = os.path.join(ROOT, "_data", "visitor_baseline.json")
 
 
 def read_config():
@@ -87,6 +92,21 @@ def main():
         offset += len(rows)
         if not page.get("more") or not rows:
             break
+
+    # Fold in the totals carried over from the previous counter.
+    if os.path.exists(BASELINE):
+        baseline = json.load(open(BASELINE, encoding="utf-8"))
+        merged = {c["code"]: c for c in countries}
+        for old in baseline.get("countries", []):
+            if old["code"] in merged:
+                merged[old["code"]]["count"] += old["count"]
+            else:
+                merged[old["code"]] = dict(old)
+        countries = list(merged.values())
+        carried = sum(c["count"] for c in baseline.get("countries", [])) + baseline.get("unknown", 0)
+        total += carried
+        unknown += baseline.get("unknown", 0)
+        since = min(since, baseline.get("since", since))
 
     countries.sort(key=lambda c: (-c["count"], c["name"]))
     result = {
