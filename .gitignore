@@ -10,3 +10,5 @@ Gemfile.lock
 # Ingore files created by npm
 node_modules
 package-lock.json
+# Visitor totals for the footer map; written by the deploy workflow
+assets/data/visitors.json

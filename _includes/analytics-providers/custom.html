@@ -1,3 +1,8 @@
 <!-- start custom analytics snippet -->
-
+{% if site.analytics.goatcounter.code %}
+<!-- GoatCounter: cookieless visit counting. Explicit https:// on purpose; a
+     protocol-relative URL once hid a dead endpoint on this site. -->
+<script data-goatcounter="https://{{ site.analytics.goatcounter.code }}.goatcounter.com/count"
+        async src="https://gc.zgo.at/count.js"></script>
+{% endif %}
 <!-- end custom analytics snippet -->

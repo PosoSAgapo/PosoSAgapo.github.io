@@ -34,6 +34,6 @@ Third-party advertisers may also place and read cookies on your browser and/or u
 
 If you wish to disable cookies, you may do so through your web browser options. Instructions for doing so can be found on the specific web browsers' websites.
 
-#### Google Analytics
+#### Visit counting
 
-Google Analytics is a web analytics tool I use to help understand how visitors engage with this website. It reports website trends using cookies and web beacons without identifying individual visitors. You can read [Google Analytics Privacy Policy](http://www.google.com/analytics/learn/privacy.html).
+I use [GoatCounter](https://www.goatcounter.com) to count visits and to see roughly which countries readers come from. It sets no cookies and does not store IP addresses or anything else that identifies an individual visitor. You can read the [GoatCounter privacy policy](https://www.goatcounter.com/help/privacy).

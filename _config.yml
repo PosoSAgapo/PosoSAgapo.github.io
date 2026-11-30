@@ -127,9 +127,14 @@ social:
 
 # Analytics
 analytics:
-  provider               :  "google-universal" # false (default), "google", "google-universal", "google-analytics-4", "custom"
+  provider               :  "custom" # false (default), "google", "google-universal", "google-analytics-4", "custom"
   google:
     tracking_id          :
+  # GoatCounter counts visits and feeds the footer visitor map. Leave code
+  # empty to switch both off.
+  goatcounter:
+    code                 : "pososagapo" # the "pososagapo" in pososagapo.goatcounter.com
+    since                : "2026-11-30" # first day of counting; the map reports totals from here
 
 
 # Reading Files

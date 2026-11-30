@@ -137,31 +137,161 @@
   flex: 0 0 auto;
 }
 
-/* Visitor map widget (MapMyVisitors), pinned to the footer's right edge. */
+/* Visitor map: a dot-grid world map drawn by assets/js/visitor-map.js.
+   Colour encodes how many visits a country sent, on a four-step single-hue
+   ramp. The ramp runs light-to-dark on the light footer and dark-to-light on
+   the dark one, so "more" always moves away from the surface. */
 .visitor-map {
-  position: absolute;
-  right: 20px;
-  top: 10px;
-  background: transparent;
-  border-radius: 3px;
-  padding: 2px;
-  box-shadow: none;
-  min-width: 200px;
-  min-height: 100px;
-  z-index: 10;
-}
+  --vm-land: #b9c2cc;
+  --vm-1: #6aabf1;
+  --vm-2: #338ced;
+  --vm-3: #1b64be;
+  --vm-4: #0e3d7e;
 
-.visitor-map iframe,
-.visitor-map img,
-.visitor-map canvas,
-.visitor-map #mapmyvisitors-widget {
-  max-width: 100% !important;
-  min-width: 190px !important;
-}
+  width: 100%;
+  max-width: 340px;
+  margin: 1.5em 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--text-muted);
 
-/* No room for it next to the footer text on small screens. */
-@media screen and (max-width: 768px) {
-  .visitor-map {
+  &[hidden] {
     display: none;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .visitor-map {
+    --vm-land: #465160;
+    --vm-1: #1757ac;
+    --vm-2: #257de0;
+    --vm-3: #519ced;
+    --vm-4: #9dc8f7;
+  }
+}
+
+:root[data-theme="dark"] .visitor-map {
+  --vm-land: #465160;
+  --vm-1: #1757ac;
+  --vm-2: #257de0;
+  --vm-3: #519ced;
+  --vm-4: #9dc8f7;
+}
+
+.visitor-map__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: manipulation;
+}
+
+.visitor-map__land circle {
+  fill: var(--vm-land);
+}
+
+.visitor-map__country circle {
+  transition: fill 0.6s ease;
+}
+
+.visitor-map__country[data-level="1"] circle,
+.visitor-map__key [data-level="1"] {
+  fill: var(--vm-1);
+  background: var(--vm-1);
+}
+
+.visitor-map__country[data-level="2"] circle,
+.visitor-map__key [data-level="2"] {
+  fill: var(--vm-2);
+  background: var(--vm-2);
+}
+
+.visitor-map__country[data-level="3"] circle,
+.visitor-map__key [data-level="3"] {
+  fill: var(--vm-3);
+  background: var(--vm-3);
+}
+
+.visitor-map__country[data-level="4"] circle,
+.visitor-map__key [data-level="4"] {
+  fill: var(--vm-4);
+  background: var(--vm-4);
+}
+
+.visitor-map__country[data-level="2"] circle { transition-delay: 0.15s; }
+.visitor-map__country[data-level="3"] circle { transition-delay: 0.3s; }
+.visitor-map__country[data-level="4"] circle { transition-delay: 0.45s; }
+
+/* Before the footer scrolls into view, lit countries rest as plain land. */
+.visitor-map.is-waiting .visitor-map__country circle {
+  fill: var(--vm-land);
+}
+
+.visitor-map__country.is-active circle {
+  stroke: var(--heading);
+  stroke-width: 1.8;
+}
+
+.visitor-map__summary,
+.visitor-map__meta {
+  margin: 0;
+}
+
+.visitor-map__summary {
+  margin-top: 0.6em;
+  color: var(--text);
+
+  strong {
+    color: var(--heading);
+    font-weight: 600;
+  }
+}
+
+.visitor-map__meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1em;
+  margin-top: 0.15em;
+  font-size: 0.6875rem;
+}
+
+.visitor-map__key {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+
+  i {
+    width: 7px;
+    height: 7px;
+    margin: 0 1.5px;
+    border-radius: 50%;
+  }
+
+  i:first-of-type { margin-left: 6px; }
+  i:last-of-type { margin-right: 6px; }
+}
+
+/* Small screens: the map sits under the footer text, full width. */
+.has-visitor-map .page__footer footer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.has-visitor-map .page__footer .visitor-map {
+  order: 1;
+}
+
+/* Wider screens: the map floats at the footer's right edge and the text
+   wraps clear of it. The theme's clearfix on <footer> contains the float. */
+@media screen and (min-width: 769px) {
+  .has-visitor-map .page__footer footer {
+    display: block;
+  }
+
+  .has-visitor-map .page__footer .visitor-map {
+    float: right;
+    width: 270px;
+    margin: 0 0 0 3em;
   }
 }
