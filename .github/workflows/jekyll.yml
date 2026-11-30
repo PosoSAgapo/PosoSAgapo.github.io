@@ -11,6 +11,10 @@ on:
   push:
     branches: ["master"]
 
+  # Rebuild once a day so the footer visitor map picks up fresh numbers
+  schedule:
+    - cron: "17 3 * * *"
+
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
@@ -42,6 +46,14 @@ jobs:
       - name: Setup Pages
         id: pages
         uses: actions/configure-pages@v5
+      - name: Fetch visitor stats
+        # Writes the per-country totals the footer map reads. If the fetch
+        # fails, keep the copy from the last deploy; if there is none, the map
+        # simply stays hidden. Never fails the build.
+        env:
+          GOATCOUNTER_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN }}
+        run: |
+          python3 scripts/fetch_visitor_stats.py assets/data/visitors.json             || curl -fsS "${{ steps.pages.outputs.base_url }}/assets/data/visitors.json" -o assets/data/visitors.json             || echo "No visitor stats for this build"
       - name: Build with Jekyll
         # Outputs to the './_site' directory by default
         run: bundle exec jekyll build --baseurl "${{ steps.pages.outputs.base_path }}"
