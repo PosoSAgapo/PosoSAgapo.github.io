@@ -110,13 +110,19 @@
       month: 'long', year: 'numeric', timeZone: 'UTC'
     });
 
+    // Visits whose location the counter could not tell count towards the
+    // total but belong to no country; the list shows them as their own row.
+    var located = countries.reduce(function (sum, c) { return sum + c.count; }, 0);
+    var unknown = Math.max(0, stats.total - located);
+
     var summary = stats.total > 0
       ? '<strong>' + number(stats.total) + '</strong> ' + (stats.total === 1 ? 'visit' : 'visits') +
-        ' from <strong>' + number(countries.length) + '</strong> ' +
+        ' · <strong>' + number(countries.length) + '</strong> ' +
         (countries.length === 1 ? 'country' : 'countries')
       : 'No visits counted yet';
     var label = stats.total > 0
-      ? plural(stats.total, 'visit') + ' from ' + number(countries.length) + (countries.length === 1 ? ' country' : ' countries') +
+      ? plural(stats.total, 'visit') + ', ' + plural(located, 'visit') + ' located in ' +
+        number(countries.length) + (countries.length === 1 ? ' country' : ' countries') +
         (sinceText ? ' since ' + sinceText : '') + '. Most from ' +
         countries.slice(0, 3).map(function (c) { return c.name; }).join(', ') + '.'
       : 'World map of visitors. No visits counted yet.';
@@ -145,7 +151,13 @@
             return '<tr data-code="' + c.code + '"><th scope="row"><i data-level="' + c.level + '"></i>' +
               escapeHtml(c.name) + '</th><td>' + number(c.count) + '</td><td>' +
               shareText(c.count, stats.total) + '</td></tr>';
-          }).join('') + '</tbody></table></details>'
+          }).join('') +
+          (unknown
+            ? '<tr class="visitor-map__unknown"><th scope="row"><i></i>Location unknown</th><td>' +
+              number(unknown) + '</td><td>' + shareText(unknown, stats.total) + '</td></tr>'
+            : '') +
+          '</tbody><tfoot><tr><th scope="row">Total</th><td>' + number(stats.total) +
+          '</td><td></td></tr></tfoot></table></details>'
         : '');
 
     root.hidden = false;
@@ -179,7 +191,7 @@
     var svg = root.querySelector('svg');
     var plot = root.querySelector('.visitor-map__plot');
     var tip = root.querySelector('.visitor-map__tip');
-    var rows = root.querySelectorAll('.visitor-map__list tr');
+    var rows = root.querySelectorAll('.visitor-map__list tr[data-code]');
     var active = null;
 
     // Where to pin the tooltip for a country reached from the list: the

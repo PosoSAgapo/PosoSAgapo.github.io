@@ -354,6 +354,21 @@
     vertical-align: 0.05em;
   }
 
+  .visitor-map__unknown th {
+    color: var(--text-muted);
+  }
+
+  .visitor-map__unknown i {
+    background: var(--vm-land);
+  }
+
+  tfoot th,
+  tfoot td {
+    border-bottom: 0;
+    color: var(--heading);
+    font-weight: 600;
+  }
+
   [data-level="1"] { background: var(--vm-1); }
   [data-level="2"] { background: var(--vm-2); }
   [data-level="3"] { background: var(--vm-3); }
