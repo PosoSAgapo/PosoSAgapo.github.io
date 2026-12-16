@@ -127,27 +127,37 @@
     }
 
     root.innerHTML =
-      '<svg class="visitor-map__svg" viewBox="' + box.map(function (v) { return v.toFixed(1); }).join(' ') +
-        '" role="img" aria-label="' + escapeHtml(label) + '">' + svg + '</svg>' +
+      '<div class="visitor-map__plot">' +
+        '<svg class="visitor-map__svg" viewBox="' + box.map(function (v) { return v.toFixed(1); }).join(' ') +
+          '" role="img" aria-label="' + escapeHtml(label) + '">' + svg + '</svg>' +
+        '<div class="visitor-map__tip" aria-hidden="true" hidden></div>' +
+      '</div>' +
       '<p class="visitor-map__summary" aria-hidden="true">' + summary + '</p>' +
       '<p class="visitor-map__meta" aria-hidden="true">' +
         '<span>' + (sinceText ? 'Since ' + sinceText : '') + '</span>' +
         (countries.length ? '<span class="visitor-map__key">Fewer' + key + 'More</span>' : '') +
       '</p>' +
       (countries.length
-        // The wrapper does the hiding: a table ignores height and overflow,
-        // so hiding the table itself still lets its rows stretch the page.
-        ? '<div class="visually-hidden"><table><caption>Visits by country</caption><tbody>' +
+        ? '<details class="visitor-map__list"><summary>' +
+            (countries.length === 1 ? 'Visits by country' : 'All ' + countries.length + ' countries') +
+          '</summary><table><tbody>' +
           countries.map(function (c) {
-            return '<tr><th scope="row">' + escapeHtml(c.name) + '</th><td>' + number(c.count) + '</td></tr>';
-          }).join('') + '</tbody></table></div>'
+            return '<tr data-code="' + c.code + '"><th scope="row"><i data-level="' + c.level + '"></i>' +
+              escapeHtml(c.name) + '</th><td>' + number(c.count) + '</td><td>' +
+              shareText(c.count, stats.total) + '</td></tr>';
+          }).join('') + '</tbody></table></details>'
         : '');
 
     root.hidden = false;
     document.documentElement.classList.add('has-visitor-map');
     reserveFooterSpace();
-    interact(root, visited, byCode, stats.total, summary, box);
+    interact(root, visited, byCode, stats.total, box);
     reveal(root);
+  }
+
+  function shareText(count, total) {
+    var share = total > 0 ? count / total * 100 : 0;
+    return share >= 10 ? Math.round(share) + '%' : share >= 1 ? share.toFixed(1) + '%' : '<1%';
   }
 
   /* The theme pins the footer to the bottom of the page and reserves a fixed
@@ -165,27 +175,59 @@
   /* Hover or tap a country to read its count. The dots are only a few pixels
      wide, so this picks the nearest lit dot within reach of the pointer
      rather than requiring a direct hit. */
-  function interact(root, visited, byCode, total, summary, box) {
+  function interact(root, visited, byCode, total, box) {
     var svg = root.querySelector('svg');
-    var readout = root.querySelector('.visitor-map__summary');
+    var plot = root.querySelector('.visitor-map__plot');
+    var tip = root.querySelector('.visitor-map__tip');
+    var rows = root.querySelectorAll('.visitor-map__list tr');
     var active = null;
 
-    function show(code) {
-      if (code === active) { return; }
-      var previous = active && svg.querySelector('[data-code="' + active + '"]');
-      if (previous) { previous.classList.remove('is-active'); }
-      active = code;
-      if (!code) {
-        readout.innerHTML = summary;
-        return;
+    // Where to pin the tooltip for a country reached from the list: the
+    // middle of its lit dots.
+    var centre = {};
+    visited.forEach(function (dot) {
+      var c = centre[dot[2]] = centre[dot[2]] || [0, 0, 0];
+      c[0] += dot[0]; c[1] += dot[1]; c[2] += 1;
+    });
+
+    function show(code, at) {
+      if (code !== active) {
+        var previous = active && svg.querySelector('[data-code="' + active + '"]');
+        if (previous) { previous.classList.remove('is-active'); }
+        for (var i = 0; i < rows.length; i++) {
+          rows[i].classList.toggle('is-active', rows[i].getAttribute('data-code') === code);
+        }
+        active = code;
+        root.classList.toggle('has-active', !!code);
+        if (!code) {
+          tip.hidden = true;
+          return;
+        }
+        var group = svg.querySelector('[data-code="' + code + '"]');
+        if (group) { group.classList.add('is-active'); }
+        var c = byCode[code];
+        tip.innerHTML = '<strong>' + escapeHtml(c.name) + '</strong>' +
+          plural(c.count, 'visit') + ' · ' + shareText(c.count, total);
+        tip.hidden = false;
       }
-      var group = svg.querySelector('[data-code="' + code + '"]');
-      if (group) { group.classList.add('is-active'); }
-      var c = byCode[code];
-      var share = total > 0 ? c.count / total * 100 : 0;
-      var shareText = share >= 10 ? Math.round(share) + '%' : share >= 1 ? share.toFixed(1) + '%' : 'under 1%';
-      readout.innerHTML = '<strong>' + escapeHtml(c.name) + '</strong> ' + plural(c.count, 'visit') +
-        ', ' + shareText;
+      if (!at) {
+        var sum = centre[code];
+        at = sum ? [sum[0] / sum[2], sum[1] / sum[2]] : [box[0] + box[2] / 2, box[1]];
+      }
+      place(at);
+    }
+
+    // Pin the tooltip just above a point given in map units, kept inside
+    // the plot's width so it never spills off the footer edge.
+    function place(at) {
+      var width = plot.clientWidth;
+      var scale = width / box[2];
+      var x = (at[0] - box[0]) * scale;
+      var y = (at[1] - box[1]) * scale;
+      var half = tip.offsetWidth / 2;
+      tip.style.left = Math.min(Math.max(x, half), width - half) + 'px';
+      tip.style.top = y + 'px';
+      tip.classList.toggle('is-below', y < tip.offsetHeight + 10);
     }
 
     function nearest(event) {
@@ -198,19 +240,39 @@
       for (var i = 0; i < visited.length; i++) {
         var dx = visited[i][0] - x, dy = visited[i][1] - y;
         var distance = dx * dx + dy * dy;
-        if (distance < bestDistance) { bestDistance = distance; best = visited[i][2]; }
+        if (distance < bestDistance) { bestDistance = distance; best = visited[i]; }
       }
       return best;
     }
 
-    svg.addEventListener('pointermove', function (event) { show(nearest(event)); });
-    svg.addEventListener('pointerdown', function (event) { show(nearest(event)); });
+    function track(event) {
+      var dot = nearest(event);
+      svg.style.cursor = dot ? 'pointer' : '';
+      if (dot) { show(dot[2], dot); }
+      else if (event.type === 'pointerdown' || event.pointerType === 'mouse') { show(null); }
+    }
+
+    svg.addEventListener('pointermove', track);
+    svg.addEventListener('pointerdown', track);
     svg.addEventListener('pointerleave', function (event) {
       if (event.pointerType === 'mouse') { show(null); }
     });
     document.addEventListener('pointerdown', function (event) {
-      if (!svg.contains(event.target)) { show(null); }
+      if (!root.contains(event.target)) { show(null); }
     });
+
+    // Rows in the country list light up their country on the map.
+    Array.prototype.forEach.call(rows, function (row) {
+      var code = row.getAttribute('data-code');
+      row.addEventListener('pointerenter', function () { show(code); });
+      row.addEventListener('pointerdown', function () { show(code); });
+    });
+    var list = root.querySelector('.visitor-map__list');
+    if (list) {
+      list.addEventListener('pointerleave', function (event) {
+        if (event.pointerType === 'mouse') { show(null); }
+      });
+    }
   }
 
   /* One reveal, the first time the footer scrolls into view: lit countries

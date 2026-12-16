@@ -231,6 +231,135 @@
   stroke-width: 1.8;
 }
 
+/* While one country is picked, the others step back. */
+.visitor-map__country {
+  transition: opacity 0.15s ease;
+}
+
+.visitor-map.has-active .visitor-map__country:not(.is-active) {
+  opacity: 0.35;
+}
+
+.visitor-map__plot {
+  position: relative;
+}
+
+/* Tooltip pinned above the picked country (below it near the top edge). */
+.visitor-map__tip {
+  position: absolute;
+  z-index: 2;
+  transform: translate(-50%, calc(-100% - 8px));
+  padding: 0.35em 0.6em;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  color: var(--text);
+  font-size: 0.75rem;
+  line-height: 1.35;
+  white-space: nowrap;
+  pointer-events: none;
+
+  &[hidden] {
+    display: none;
+  }
+
+  &.is-below {
+    transform: translate(-50%, 10px);
+  }
+
+  strong {
+    display: block;
+    color: var(--heading);
+    font-weight: 600;
+  }
+}
+
+/* Expandable list of every country, also the screen-reader view. */
+.visitor-map__list {
+  margin-top: 0.5em;
+  font-size: 0.75rem;
+
+  summary {
+    display: inline-block;
+    cursor: pointer;
+    color: var(--text-muted);
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::after {
+      content: " \25B8";
+    }
+
+    &:hover,
+    &:focus-visible {
+      color: var(--heading);
+    }
+  }
+
+  &[open] summary::after {
+    content: " \25BE";
+  }
+
+  table {
+    display: table;
+    width: 100%;
+    margin: 0.4em 0 0;
+    border-collapse: collapse;
+    font-size: inherit;
+  }
+
+  tr {
+    cursor: default;
+  }
+
+  tr.is-active th,
+  tr.is-active td {
+    background: var(--surface);
+  }
+
+  th,
+  td {
+    padding: 0.2em 0.4em;
+    border: 0;
+    border-bottom: 1px solid var(--border);
+    font-weight: normal;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  th {
+    width: 100%;
+    color: var(--text);
+  }
+
+  td {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  td:last-child {
+    color: var(--text-muted);
+  }
+
+  th i {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: 0.5em;
+    border-radius: 50%;
+    vertical-align: 0.05em;
+  }
+
+  [data-level="1"] { background: var(--vm-1); }
+  [data-level="2"] { background: var(--vm-2); }
+  [data-level="3"] { background: var(--vm-3); }
+  [data-level="4"] { background: var(--vm-4); }
+}
+
 .visitor-map__summary,
 .visitor-map__meta {
   margin: 0;
