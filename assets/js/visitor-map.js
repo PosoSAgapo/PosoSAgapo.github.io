@@ -135,10 +135,12 @@
         (countries.length ? '<span class="visitor-map__key">Fewer' + key + 'More</span>' : '') +
       '</p>' +
       (countries.length
-        ? '<table class="visually-hidden"><caption>Visits by country</caption><tbody>' +
+        // The wrapper does the hiding: a table ignores height and overflow,
+        // so hiding the table itself still lets its rows stretch the page.
+        ? '<div class="visually-hidden"><table><caption>Visits by country</caption><tbody>' +
           countries.map(function (c) {
             return '<tr><th scope="row">' + escapeHtml(c.name) + '</th><td>' + number(c.count) + '</td></tr>';
-          }).join('') + '</tbody></table>'
+          }).join('') + '</tbody></table></div>'
         : '');
 
     root.hidden = false;
