@@ -38,7 +38,7 @@ redirect_from:
 <section class="home-section">
   <h2 class="pub-section__heading">Academic Service</h2>
   <ul>
-    <li>Area Chair, <a href="https://aclrollingreview.org/">ACL Rolling Review (ARR)</a></li>
-    <li>Outstanding Reviewer, <a href="https://aclrollingreview.org/">ACL Rolling Review (ARR)</a></li>
+    <li>Area Chair, <a href="https://aclrollingreview.org/">ACL Rolling Review (ARR)</a>, October 2026 cycle</li>
+    <li>Outstanding Reviewer, <a href="https://2026.eacl.org/">EACL 2026</a> (ARR October 2025 cycle)</li>
   </ul>
 </section>

@@ -29,8 +29,8 @@ redirect_from:
   
   
 ## Academic Service
-* Area Chair, ACL Rolling Review (ARR)
-* Outstanding Reviewer, ACL Rolling Review (ARR)
+* Area Chair, ACL Rolling Review (ARR), October 2026 cycle
+* Outstanding Reviewer, EACL 2026 (ARR October 2025 cycle)
 
 
 ## Awards 
