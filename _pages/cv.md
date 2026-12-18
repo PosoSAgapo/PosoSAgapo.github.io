@@ -28,6 +28,11 @@ redirect_from:
   * Supervisor: Sung Hun KIM  
   
   
+## Academic Service
+* Area Chair, ACL Rolling Review (ARR)
+* Outstanding Reviewer, ACL Rolling Review (ARR)
+
+
 ## Awards 
 * Graduate with Honor, 2020 (Ranking First out of the whole EE School)
 * First-Class Academic Scholarship, 2021, 2022

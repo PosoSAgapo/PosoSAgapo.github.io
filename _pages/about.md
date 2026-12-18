@@ -34,3 +34,11 @@ redirect_from:
     Parsing and Cognitive Science × NLP.
   </p>
 </section>
+
+<section class="home-section">
+  <h2 class="pub-section__heading">Academic Service</h2>
+  <ul>
+    <li>Area Chair, <a href="https://aclrollingreview.org/">ACL Rolling Review (ARR)</a></li>
+    <li>Outstanding Reviewer, <a href="https://aclrollingreview.org/">ACL Rolling Review (ARR)</a></li>
+  </ul>
+</section>
