@@ -146,7 +146,7 @@
       (countries.length
         ? '<details class="visitor-map__list"><summary>' +
             (countries.length === 1 ? 'Visits by country' : 'All ' + countries.length + ' countries') +
-          '</summary><table><tbody>' +
+          '</summary><div class="visitor-map__panel"><table><tbody>' +
           countries.map(function (c) {
             return '<tr data-code="' + c.code + '"><th scope="row"><i data-level="' + c.level + '"></i>' +
               escapeHtml(c.name) + '</th><td>' + number(c.count) + '</td><td>' +
@@ -157,7 +157,7 @@
               number(unknown) + '</td><td>' + shareText(unknown, stats.total) + '</td></tr>'
             : '') +
           '</tbody><tfoot><tr><th scope="row">Total</th><td>' + number(stats.total) +
-          '</td><td></td></tr></tfoot></table></details>'
+          '</td><td></td></tr></tfoot></table></div></details>'
         : '');
 
     root.hidden = false;
@@ -189,16 +189,6 @@
     // The theme re-applies its margin up to 250ms after a resize.
     window.addEventListener('resize', function () { setTimeout(sync, 400); });
     window.addEventListener('load', sync);
-    // Opening the country list makes the footer much taller. Re-measure
-    // right away rather than wait on the observer, and once more after
-    // the browser has laid the list out.
-    var list = footer.querySelector('.visitor-map__list');
-    if (list) {
-      list.addEventListener('toggle', function () {
-        sync();
-        setTimeout(sync, 50);
-      });
-    }
   }
 
   /* Hover or tap a country to read its count. The dots are only a few pixels
@@ -296,10 +286,23 @@
       row.addEventListener('pointerenter', function () { show(code); });
       row.addEventListener('pointerdown', function () { show(code); });
     });
+    // The country list opens as a panel floating over the page, so the
+    // footer keeps its height (on wide screens the theme pins the sidebar,
+    // and a taller footer would slide over it). Close it on a click
+    // elsewhere or on Escape.
     var list = root.querySelector('.visitor-map__list');
     if (list) {
       list.addEventListener('pointerleave', function (event) {
         if (event.pointerType === 'mouse') { show(null); }
+      });
+      document.addEventListener('pointerdown', function (event) {
+        if (list.open && !list.contains(event.target)) { list.open = false; }
+      });
+      document.addEventListener('keydown', function (event) {
+        if (list.open && event.key === 'Escape') {
+          list.open = false;
+          list.querySelector('summary').focus();
+        }
       });
     }
   }

@@ -275,8 +275,11 @@
   }
 }
 
-/* Expandable list of every country, also the screen-reader view. */
+/* List of every country, also the screen-reader view. It opens as a panel
+   floating above the map rather than in the footer's flow, so the footer
+   never grows over the page. */
 .visitor-map__list {
+  position: relative;
   margin-top: 0.5em;
   font-size: 0.75rem;
 
@@ -304,10 +307,27 @@
     content: " \25BE";
   }
 
+  .visitor-map__panel {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 6px);
+    z-index: 30;
+    width: 100%;
+    min-width: 240px;
+    max-height: unquote("min(60vh, 440px)");
+    overflow-y: auto;
+    padding: 0.3em 0.5em;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.16);
+    overscroll-behavior: contain;
+  }
+
   table {
     display: table;
     width: 100%;
-    margin: 0.4em 0 0;
+    margin: 0;
     border-collapse: collapse;
     font-size: inherit;
   }
@@ -318,7 +338,7 @@
 
   tr.is-active th,
   tr.is-active td {
-    background: var(--surface);
+    background: var(--surface-2);
   }
 
   th,
@@ -326,6 +346,7 @@
     padding: 0.2em 0.4em;
     border: 0;
     border-bottom: 1px solid var(--border);
+    background: transparent;
     font-weight: normal;
     text-align: left;
     white-space: nowrap;
@@ -437,5 +458,12 @@
     float: right;
     width: 270px;
     margin: 0 0 0 3em;
+  }
+
+  /* Open the country list beside the map, not over it, so hovering a row
+     still shows its country. */
+  .visitor-map__list .visitor-map__panel {
+    right: calc(100% + 16px);
+    bottom: 0;
   }
 }
