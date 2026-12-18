@@ -172,16 +172,33 @@
     return share >= 10 ? Math.round(share) + '%' : share >= 1 ? share.toFixed(1) + '%' : '<1%';
   }
 
-  /* The theme pins the footer to the bottom of the page and reserves a fixed
-     9em for it on <body>. The map makes the footer taller, so reserve what it
-     actually measures instead. */
+  /* The theme pins the footer to the bottom of the page and reserves room
+     for it under the content: 9em of padding on <body>, plus a margin its own
+     script measures only on load and resize. The map makes the footer taller,
+     and the country list changes its height on click, so reserve the space
+     here instead, as padding only, and keep it in step with the footer. */
   function reserveFooterSpace() {
     var footer = document.querySelector('.page__footer');
     if (!footer) { return; }
-    function sync() { document.body.style.paddingBottom = (footer.offsetHeight + 32) + 'px'; }
+    function sync() {
+      document.body.style.marginBottom = '0px';
+      document.body.style.paddingBottom = (footer.offsetHeight + 32) + 'px';
+    }
     sync();
     if (window.ResizeObserver) { new ResizeObserver(sync).observe(footer); }
-    else { window.addEventListener('resize', sync); }
+    // The theme re-applies its margin up to 250ms after a resize.
+    window.addEventListener('resize', function () { setTimeout(sync, 400); });
+    window.addEventListener('load', sync);
+    // Opening the country list makes the footer much taller. Re-measure
+    // right away rather than wait on the observer, and once more after
+    // the browser has laid the list out.
+    var list = footer.querySelector('.visitor-map__list');
+    if (list) {
+      list.addEventListener('toggle', function () {
+        sync();
+        setTimeout(sync, 50);
+      });
+    }
   }
 
   /* Hover or tap a country to read its count. The dots are only a few pixels
