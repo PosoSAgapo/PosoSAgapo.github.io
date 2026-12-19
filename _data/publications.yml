@@ -24,6 +24,7 @@ me:
 conference:
   - title: "ECP-Bench: Benchmarking and Learning Entertainment Content Promotion with Foundation Models"
     authors: [Hyomin Kim, Bowen Chen, Jin Huang, Zhao Wang, Qiaozhu Mei, Shingo Takamatsu]
+    equal_contrib: [Hyomin Kim, Bowen Chen, Jin Huang]
     venue: AAAI
     year: 2027
     links:
